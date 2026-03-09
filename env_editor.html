@@ -1,0 +1,705 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Writeoff .env Editor</title>
+  <style>
+    :root {
+      --bg: #f2efe8;
+      --panel: #fffaf1;
+      --ink: #2a2620;
+      --muted: #6e665d;
+      --accent: #1d6f5f;
+      --accent-2: #d6643f;
+      --line: #dfd6c8;
+      --ok: #2f7a40;
+      --err: #b13733;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #fff3d7 0, transparent 30%),
+        radial-gradient(circle at 90% 90%, #dce9dc 0, transparent 30%),
+        var(--bg);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0,0,0,.08);
+    }
+
+    .header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(120deg, #fff7e6, #f8efe2);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .5px;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+      padding: 20px 24px;
+    }
+
+    .quickstart {
+      margin: 16px 24px 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .quickstart h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .quickstart ol {
+      margin: 0;
+      padding-left: 20px;
+      color: #4f473d;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .quickstart .inline-wrap {
+      margin-top: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29,111,95,.15);
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+      font-family: Consolas, "Courier New", monospace;
+      line-height: 1.4;
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inline-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 24px 20px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .05s ease, filter .2s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #efe4d2;
+      color: #453f35;
+    }
+
+    .btn-warn {
+      background: var(--accent-2);
+      color: #fff;
+    }
+
+    .status {
+      padding: 0 24px 16px;
+      font-size: 13px;
+      min-height: 22px;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+
+    .preview-wrap {
+      padding: 0 24px 24px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      min-height: 34px;
+      padding: 4px 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #e9f3ef;
+      color: #12453b;
+      border: 1px solid #cde2da;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .chip button {
+      border-radius: 999px;
+      border: 0;
+      background: #d6643f;
+      color: #fff;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ede5d9;
+      text-align: left;
+      padding: 8px;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8f1e6;
+      color: #584f42;
+      font-weight: 700;
+    }
+
+    td input[type="text"] {
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+
+    pre {
+      margin: 0;
+      background: #1b1b1b;
+      color: #e6e6e6;
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.4;
+      border: 1px solid #333;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .header, .grid, .toolbar, .status, .preview-wrap { padding-left: 14px; padding-right: 14px; }
+      .quickstart { margin-left: 14px; margin-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Writeoff `.env` 編輯器</h1>
+      <p>可開啟、編輯、驗證，並下載新的 `.env` 檔案。</p>
+    </div>
+
+    <div class="quickstart">
+      <h2>使用步驟</h2>
+      <ol>
+        <li>先按下「開啟 .env 檔」，選擇目前專案目錄中的 `.env`。</li>
+        <li>修改欄位內容，確認下方「預覽輸出」文字正確。</li>
+        <li>按「下載 .env」或「複製文字」完成更新。</li>
+      </ol>
+      <div class="inline-wrap">
+        <button class="btn-primary" id="btn-open-file" type="button">開啟 .env 檔（第一步）</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="receiver_input">receiver_list</label>
+        <div class="inline-wrap">
+          <input id="receiver_input" type="text" placeholder="name@company.com" />
+          <button class="btn-secondary" id="btn-add-receiver" type="button">新增收件者</button>
+        </div>
+        <div id="receiver_chips" class="chips"></div>
+        <input id="receiver_list" type="hidden" />
+        <div class="hint">按 Enter 或「新增收件者」加入，可刪除單筆。</div>
+      </div>
+
+      <div class="field">
+        <label for="batch_flag">batch_flag</label>
+        <div class="inline">
+          <input id="batch_flag" type="checkbox" />
+          <span class="hint">勾選 = 'True'；未勾選 = ''</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="excel_file_name">excel_file_name</label>
+        <input id="excel_file_name" type="text" placeholder="writeoff_test.xlsx" />
+      </div>
+
+      <div class="field">
+        <label for="excel_file_sheet">excel_file_sheet (JSON Array)</label>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 45%;">sheet_name</th>
+                <th style="width: 45%;">batch_no</th>
+                <th style="width: 10%;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="sheet_rows"></tbody>
+          </table>
+        </div>
+        <div class="inline-wrap">
+          <button class="btn-secondary" id="btn-add-sheet" type="button">新增列</button>
+        </div>
+        <textarea id="excel_file_sheet" placeholder='[{"sheet_name":"Sheet1","batch_no":"B123"}]'></textarea>
+        <div class="hint">上方表格與此 JSON 內容會同步；你也可直接改 JSON 再套用。</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-primary" id="btn-format">JSON 套用到表格</button>
+      <button class="btn-primary" id="btn-download">下載 .env</button>
+      <button class="btn-warn" id="btn-copy">複製文字</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="preview-wrap">
+      <label for="preview">預覽輸出</label>
+      <pre id="preview"></pre>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      rawLoadedText: "",
+      fileHandle: null,
+      receiverItems: [],
+      sheetItems: []
+    };
+
+    const el = {
+      receiverInput: document.getElementById("receiver_input"),
+      receiverChips: document.getElementById("receiver_chips"),
+      receiverList: document.getElementById("receiver_list"),
+      batchFlag: document.getElementById("batch_flag"),
+      fileName: document.getElementById("excel_file_name"),
+      sheetRows: document.getElementById("sheet_rows"),
+      sheetJson: document.getElementById("excel_file_sheet"),
+      preview: document.getElementById("preview"),
+      status: document.getElementById("status")
+    };
+
+    function setStatus(message, type = "ok") {
+      el.status.textContent = message;
+      el.status.className = `status ${type}`;
+    }
+
+    function quoteSingle(value) {
+      return `'${String(value).replaceAll("'", "\\'")}'`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function normalizeReceivers(value) {
+      return String(value || "")
+        .split(";")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+    }
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function renderReceivers() {
+      if (state.receiverItems.length === 0) {
+        el.receiverChips.innerHTML = `<span class="hint">目前沒有收件者</span>`;
+      } else {
+        el.receiverChips.innerHTML = state.receiverItems
+          .map((email, idx) =>
+            `<span class="chip">${escapeHtml(email)}<button type="button" data-remove-receiver="${idx}">刪除</button></span>`
+          )
+          .join("");
+      }
+      el.receiverList.value = state.receiverItems.join(";");
+      syncPreview();
+    }
+
+    function addReceiver(value) {
+      const candidates = normalizeReceivers(value);
+      if (candidates.length === 0) return;
+      let addedCount = 0;
+      for (const email of candidates) {
+        if (!isValidEmail(email)) {
+          setStatus(`Email 格式不正確: ${email}`, "err");
+          return;
+        }
+        if (state.receiverItems.includes(email)) {
+          continue;
+        }
+        state.receiverItems.push(email);
+        addedCount += 1;
+      }
+      el.receiverInput.value = "";
+      renderReceivers();
+      setStatus(addedCount > 0 ? `已新增 ${addedCount} 位收件者。` : "沒有新增，可能都已存在。", "ok");
+    }
+
+    function removeReceiver(index) {
+      state.receiverItems.splice(index, 1);
+      renderReceivers();
+      setStatus("已移除收件者。", "ok");
+    }
+
+    function syncJsonFromSheet() {
+      el.sheetJson.value = JSON.stringify(state.sheetItems, null, 4);
+      syncPreview();
+    }
+
+    function renderSheetRows() {
+      if (state.sheetItems.length === 0) {
+        el.sheetRows.innerHTML = `<tr><td colspan="3"><span class="hint">目前沒有資料列，請按「新增列」。</span></td></tr>`;
+        return;
+      }
+      el.sheetRows.innerHTML = state.sheetItems
+        .map((row, idx) => `
+          <tr>
+            <td><input type="text" data-sheet-name="${idx}" value="${escapeHtml(row.sheet_name || "")}" /></td>
+            <td><input type="text" data-batch-no="${idx}" value="${escapeHtml(row.batch_no || "")}" /></td>
+            <td><button class="btn-warn" type="button" data-remove-sheet="${idx}">刪除</button></td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function setSheetItems(items) {
+      if (!Array.isArray(items)) {
+        throw new Error("excel_file_sheet 必須是陣列");
+      }
+      state.sheetItems = items.map((item) => ({
+        sheet_name: String(item?.sheet_name || ""),
+        batch_no: String(item?.batch_no || "")
+      }));
+      renderSheetRows();
+      syncJsonFromSheet();
+    }
+
+    function addSheetRow() {
+      state.sheetItems.push({ sheet_name: "", batch_no: "" });
+      renderSheetRows();
+      syncJsonFromSheet();
+    }
+
+    function removeSheetRow(index) {
+      state.sheetItems.splice(index, 1);
+      renderSheetRows();
+      syncJsonFromSheet();
+    }
+
+    function extractSingleQuotedValue(block, key) {
+      const idx = block.indexOf(key + "=");
+      if (idx === -1) return "";
+      const lineStart = block.indexOf("'", idx);
+      if (lineStart === -1) return "";
+      let i = lineStart + 1;
+      let out = "";
+      while (i < block.length) {
+        const ch = block[i];
+        if (ch === "'" && block[i - 1] !== "\\") break;
+        out += ch;
+        i += 1;
+      }
+      return out;
+    }
+
+    function parseEnv(text) {
+      const normalized = text.replace(/\r\n/g, "\n");
+      const receiver = extractSingleQuotedValue(normalized, "receiver_list ");
+      const fileName = extractSingleQuotedValue(normalized, "excel_file_name ");
+      const sheetRaw = extractSingleQuotedValue(normalized, "excel_file_sheet ");
+
+      const batchRaw = extractSingleQuotedValue(normalized, "batch_flag ");
+      let batchFlag = batchRaw.trim().length > 0;
+      if (!batchFlag) {
+        // backward compatibility for old unquoted values
+        const boolMatch = normalized.match(/batch_flag\s*=\s*(True|False)/i);
+        batchFlag = boolMatch ? boolMatch[1].toLowerCase() === "true" : false;
+      }
+
+      return {
+        receiver_list: receiver,
+        batch_flag: batchFlag,
+        excel_file_name: fileName,
+        excel_file_sheet: sheetRaw
+      };
+    }
+
+    function buildEnv() {
+      let sheet;
+      try {
+        sheet = JSON.parse(el.sheetJson.value);
+      } catch (e) {
+        throw new Error("excel_file_sheet 不是合法 JSON");
+      }
+
+      const sheetText = JSON.stringify(sheet, null, 4);
+      return [
+        `receiver_list = ${quoteSingle(el.receiverList.value)}`,
+        `batch_flag = ${quoteSingle(el.batchFlag.checked ? "True" : "")}`,
+        `excel_file_name = ${quoteSingle(el.fileName.value.trim())}`,
+        `excel_file_sheet = ${quoteSingle(sheetText)}`
+      ].join("\n");
+    }
+
+    function syncPreview() {
+      try {
+        el.preview.textContent = buildEnv();
+        setStatus("格式正常，可下載或複製。", "ok");
+      } catch (e) {
+        el.preview.textContent = "";
+        setStatus(e.message, "err");
+      }
+    }
+
+    function fillForm(parsed) {
+      state.receiverItems = normalizeReceivers(parsed.receiver_list);
+      renderReceivers();
+      el.batchFlag.checked = !!parsed.batch_flag;
+      el.fileName.value = parsed.excel_file_name || "";
+
+      if (parsed.excel_file_sheet) {
+        try {
+          setSheetItems(JSON.parse(parsed.excel_file_sheet));
+        } catch {
+          state.sheetItems = [];
+          renderSheetRows();
+          el.sheetJson.value = parsed.excel_file_sheet;
+          setStatus("excel_file_sheet 不是合法 JSON，請先修正。", "err");
+        }
+      } else {
+        setSheetItems([]);
+      }
+
+      syncPreview();
+    }
+
+    async function openEnvFile() {
+      if (!window.showOpenFilePicker) {
+        setStatus("此瀏覽器不支援直接開檔，請改用 Chrome/Edge。", "err");
+        return;
+      }
+
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: "ENV file", accept: { "text/plain": [".env", ".txt"] } }],
+          multiple: false
+        });
+        state.fileHandle = handle;
+
+        const file = await handle.getFile();
+        const text = await file.text();
+        state.rawLoadedText = text;
+        fillForm(parseEnv(text));
+        setStatus(`已載入 ${file.name}`, "ok");
+      } catch (e) {
+        if (e.name !== "AbortError") {
+          setStatus(`開啟失敗: ${e.message}`, "err");
+        }
+      }
+    }
+
+    async function downloadEnv() {
+      let content;
+      try {
+        content = buildEnv();
+      } catch (e) {
+        setStatus(e.message, "err");
+        return;
+      }
+
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: ".env",
+            types: [{ description: "ENV file", accept: { "text/plain": [".env", ".txt"] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          setStatus("已儲存 .env", "ok");
+          return;
+        } catch (e) {
+          if (e.name !== "AbortError") {
+            setStatus(`儲存失敗: ${e.message}`, "err");
+          }
+          return;
+        }
+      }
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = ".env";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("已下載 .env", "ok");
+    }
+
+    function formatJson() {
+      try {
+        setSheetItems(JSON.parse(el.sheetJson.value));
+        syncPreview();
+        setStatus("已將 JSON 套用到表格。", "ok");
+      } catch (e) {
+        setStatus(`JSON 格式錯誤: ${e.message}`, "err");
+      }
+    }
+
+    async function copyText() {
+      try {
+        const content = buildEnv();
+        await navigator.clipboard.writeText(content);
+        setStatus("已複製 .env 內容", "ok");
+      } catch (e) {
+        setStatus(`複製失敗: ${e.message}`, "err");
+      }
+    }
+
+    document.getElementById("btn-open-file").addEventListener("click", openEnvFile);
+    document.getElementById("btn-download").addEventListener("click", downloadEnv);
+    document.getElementById("btn-format").addEventListener("click", formatJson);
+    document.getElementById("btn-copy").addEventListener("click", copyText);
+    document.getElementById("btn-add-receiver").addEventListener("click", () => addReceiver(el.receiverInput.value));
+    document.getElementById("btn-add-sheet").addEventListener("click", addSheetRow);
+
+    [el.batchFlag, el.fileName, el.sheetJson].forEach((node) => {
+      const eventName = node.type === "checkbox" ? "change" : "input";
+      node.addEventListener(eventName, syncPreview);
+    });
+
+    el.receiverInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addReceiver(el.receiverInput.value);
+      }
+    });
+
+    el.receiverChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-remove-receiver]");
+      if (!btn) return;
+      removeReceiver(Number(btn.dataset.removeReceiver));
+    });
+
+    el.sheetRows.addEventListener("input", (e) => {
+      const target = e.target;
+      if (target.dataset.sheetName !== undefined) {
+        state.sheetItems[Number(target.dataset.sheetName)].sheet_name = target.value;
+        syncJsonFromSheet();
+      }
+      if (target.dataset.batchNo !== undefined) {
+        state.sheetItems[Number(target.dataset.batchNo)].batch_no = target.value;
+        syncJsonFromSheet();
+      }
+    });
+
+    el.sheetRows.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-remove-sheet]");
+      if (!btn) return;
+      removeSheetRow(Number(btn.dataset.removeSheet));
+    });
+
+  </script>
+</body>
+</html>
